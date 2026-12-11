@@ -32,8 +32,8 @@ in [`mise.toml`](mise.toml).
 | Other Linux distributions | Install the distribution's C compiler, linker, and development headers. |
 | Windows | Visual Studio Build Tools with **Desktop development with C++**, including the Windows SDK. |
 
-mise installs Rust, rustup, rustfmt, Clippy, Mr Boxington, and the pinned release
-and workflow tools. The first installation needs network access. Nix is not used.
+mise installs Rust, rustup, rustfmt, Clippy, rust-analyzer, Mr Boxington, and the
+pinned release and workflow tools. The first installation needs network access. Nix is not used.
 
 On Windows, enable Developer Mode and clone with `git -c core.symlinks=true clone <repository-url>`
 to preserve the shared agent-skill links.
@@ -68,8 +68,8 @@ Introduce a workspace when you need independently versioned or published package
 
 ## What's included
 
-- **Rust 2024**, with Rust **1.100.0** pinned in mise. The minimum supported
-  Rust version (MSRV) is **1.85**, tested separately in CI.
+- **Rust 2024**, with Rust **1.100.0** pinned in mise. `Cargo.toml` declares
+  Rust 1.100 as the supported release series.
 - **Library and binary targets** in [`src/lib.rs`](src/lib.rs) and
   [`src/main.rs`](src/main.rs), discovered automatically by Cargo.
 - **rustfmt and Clippy**, using default formatting and a small lint set in
@@ -78,8 +78,11 @@ Introduce a workspace when you need independently versioned or published package
 - **Mr Boxington**, pinned in mise and enabled through
   [mise's native Cargo integration](https://mise.jdx.dev/lang/rust.html#cache-cargo-builds-with-mr-boxington).
   It shares compiled outputs across projects and worktrees and manages build storage.
-- **GitHub Actions**, using mise and Mr Boxington in both the stable and MSRV
-  jobs. The workflow lives in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- **Module boundary checks** with
+  [deslop-please](https://github.com/deterministic-machines/deslop-please),
+  pinned in mise and run in CI.
+- **GitHub Actions**, using mise and Mr Boxington. The workflow lives in
+  [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 - **Shared agent instructions and skills**, including idiomatic Rust writing
   and review guidance from [BeautifulRust](https://github.com/morganlinton/BeautifulRust).
 
@@ -90,7 +93,8 @@ Rust uses its default build settings; dist's named build profile inherits
 
 | Command | Purpose |
 | --- | --- |
-| `mise run check` | Run all required stable-Rust checks. |
+| `mise run check` | Run formatting, Clippy, tests, and documentation checks. |
+| `mise run check-architecture` | Check module boundaries with deslop-please. |
 | `mise run check-release` | Validate workflows and release packaging. |
 | `mise exec -- cargo run` | Run the binary. |
 | `mise exec -- cargo build --release` | Build optimized library and binary targets. |
@@ -150,7 +154,7 @@ The vendored revision and license are recorded in
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development workflow, MSRV
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development workflow,
 checks, tool updates, and pull request expectations.
 
 ## License

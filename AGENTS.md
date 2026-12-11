@@ -11,6 +11,17 @@
   measurements justify a change.
 - Use mise for local development and CI. Do not introduce Nix configuration or dependencies.
 
+## Module boundaries
+
+- Keep dependencies directed from callers to the modules that own the work. Resolve cycles
+  by deciding which module owns the shared behavior and which modules call it.
+- Expose operations and value snapshots. Keep mutable state and its invariants with the
+  module that owns them.
+- Run `mise run check-architecture` after Rust changes. Address
+  [deslop-please](https://github.com/deterministic-machines/deslop-please) findings by
+  improving ownership and interfaces. Avoid forwarding accessors, file moves, and allowlists
+  that merely hide a finding.
+
 ## Skills
 
 Canonical skills live in `.agents/skills/`. Read the matching `SKILL.md` when needed:
@@ -43,8 +54,6 @@ shell also wraps plain Cargo commands. Do not add an `mbx setup` hook or `rustc-
 `target/` is managed by mbx: use `mise exec -- mbx clean` for this project's build state,
 never `rm -rf target/` or `cargo clean`. Let mbx manage its shared cache budget.
 
-For compatibility changes, also run `mise exec -- cargo +1.85.0 test --locked`
-(the declared MSRV; install that toolchain with rustup first).
 If dependencies change, update `Cargo.lock` deliberately before using `--locked`.
 Add tests for changed behavior, regressions, and public contracts. Prefer existing tests;
 do not expand scope for coverage or test trivial wiring. Keep changes focused, preserve

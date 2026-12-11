@@ -2,7 +2,7 @@
 name = "rust-template"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.100"
 description = "A minimal Rust library and binary starter."
 repository = "https://github.com/jkomyno/rust-template"
 license = "MIT"
@@ -17,8 +17,11 @@ missing_docs = "warn"
 
 [lints.clippy]
 dbg_macro = "warn"
+debug_assert_with_mut_call = "warn"
 todo = "warn"
 unimplemented = "warn"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
 
 # The profile that 'dist' will build with
 [profile.dist]

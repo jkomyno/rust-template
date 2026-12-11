@@ -3,7 +3,7 @@ min_version = "2026.9.2"
 [tools]
 # Keep mbx ahead of Rust's Cargo bin directory in PATH.
 mr-boxington = "1.26.0"
-rust = { version = "1.100.0", profile = "minimal", components = ["clippy", "rustfmt"], mr_boxington = true }
+rust = { version = "1.100.0", profile = "minimal", components = ["clippy", "rustfmt", "rust-analyzer", "rust-src"], mr_boxington = true }
 cargo-dist = "0.34.0"
 actionlint = "1.7.12"
 
@@ -24,6 +24,11 @@ run = [
     "dist generate --check",
     "dist plan",
 ]
+
+[tasks.check-architecture]
+description = "Check Rust module boundaries with deslop-please"
+tools = { "cargo:deslop-please" = "0.1.4" }
+run = "deslop-please"
 
 [tasks.release-plz]
 description = "Run the pinned release controller (Linux or macOS arm64)"

@@ -9,11 +9,12 @@ run these commands from the repository root:
 mise trust
 mise install rust mr-boxington
 mise run check
+mise run check-architecture
 ```
 
 Use mise for both development and CI. Nix is not part of the toolchain.
-`mise.toml` pins Rust 1.100.0 and a specific Mr Boxington release.
-`Cargo.toml` declares the minimum supported Rust version, currently 1.85.
+Rust 1.100 is the supported release series. `mise.toml` pins Rust 1.100.0
+and a specific Mr Boxington release.
 
 ## Make a change
 
@@ -40,14 +41,11 @@ The task checks formatting, runs Clippy on all targets and features, runs tests
 including doc tests, and builds documentation. Clippy and rustdoc warnings fail
 the check. To fix formatting, run `mise exec -- cargo fmt --all`.
 
-For compatibility changes, also test the declared MSRV:
+Run `mise run check-architecture` for Rust changes. CI runs the same task. It uses
+the pinned deslop-please release and the Rust toolchain's rust-analyzer to check
+module dependencies and exposed fields.
 
-```sh
-mise exec -- rustup toolchain install 1.85.0 --profile minimal
-mise exec -- cargo +1.85.0 test --locked
-```
-
-Both [CI jobs](.github/workflows/ci.yml) install tools with mise and run Cargo
+The [CI workflow](.github/workflows/ci.yml) installs tools with mise and runs Cargo
 through Mr Boxington. The **Binaries** workflow also packages macOS arm64/x64,
 Linux x64, and Windows x64. Check platform-specific changes on the affected
 platform and report what you tested.
@@ -74,8 +72,8 @@ Change tool selections in `mise.toml`, then run `mise install`
 and `mise run check`. Keep Rust pinned to an exact release so local development
 and CI use the same compiler, and update the documented version alongside it.
 
-If the MSRV changes, update `Cargo.toml`, the CI job, and the documented commands
-in README, AGENTS, and this file together. Test the new minimum toolchain.
+When changing the supported Rust release, update `rust-version` in `Cargo.toml`
+and the pinned compiler in `mise.toml` together.
 
 Keep skill content in `.agents/skills/`. For a new skill, add a relative link in
 `.claude/skills/`, following the existing links. Preserve the upstream license
@@ -85,7 +83,8 @@ and revision when updating vendored skills. The update procedure is recorded in
 ## Submit a pull request
 
 Explain the problem, resulting behavior, and checks you ran. Include a reproducer
-for a bug fix. Note any checks you could not run and any public API or MSRV changes.
+for a bug fix. Note any checks you could not run and any public API or supported
+Rust version changes.
 Use small Conventional Commits, such as `fix: preserve empty input`.
 
 Measure representative workloads before claiming a performance improvement.
